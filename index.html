@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="武安达，AI 应用与嵌入式开发。操作风扇指令模拟器，复查 LLM-Trace 的 500 条评测，试用小程序的本地检索。">
+  <title>武安达 / AI 与嵌入式开发作品集</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="knowledge.js" defer></script>
+  <script src="portfolio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#projects">跳到项目</a>
+  <header class="masthead wrap" id="top">
+    <a class="brand" href="#top"><i></i> ANDA WU <span> / 作品集</span></a>
+    <nav aria-label="站点导航"><a href="#lab">交互实验</a><a href="#projects">项目</a><a href="#about">关于我</a><a href="https://github.com/awu22678-bit">GitHub ↗</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-label="个人介绍与项目实验">
+      <div class="intro">
+        <p class="eyebrow">AI 应用研发 &nbsp; / &nbsp; 嵌入式系统</p>
+        <h1>武安达<span>.</span></h1>
+        <p class="lede">微信里说“开风扇”，<br>怎么知道它真的转了？</p>
+        <p class="lead-detail">我用 OpenClaw 和 Python 网关把微信接到 STM32，演示响应从约 <strong>18 秒降到 8 秒以内</strong>。在 LLM-Trace 里，我还用 <strong>500 条查询</strong>检验模型生成的审计语句。</p>
+        <p class="identity">北京工商大学 · 信息工程 · 专业排名 3/54<br>已推免南京邮电大学 · 信息与通信工程</p>
+        <div class="actions"><a class="button" href="#projects">浏览项目 ↓</a><a href="https://doi.org/10.1007/978-981-92-7531-1_19">ISPEC 2026 一作论文 ↗</a></div>
+      </div>
+      <section id="lab" class="bench" aria-label="作品交互实验">
+        <div class="bench-picker" aria-label="选择演示">
+          <button type="button" data-lab="lab-fan" aria-pressed="true" aria-controls="lab-fan">真机联调</button>
+          <button type="button" data-lab="lab-eval" aria-pressed="false" aria-controls="lab-eval">查询评测</button>
+          <button type="button" data-lab="lab-guide" aria-pressed="false" aria-controls="lab-guide">文旅问答</button>
+        </div>
+        <section id="lab-fan" class="lab-panel">
+          <div class="panel-top"><h3>OpenClaw × STM32</h3><span>协议模拟</span></div>
+          <div class="fan-screen">
+            <div class="rotor"><canvas id="rotor" width="520" height="520" aria-label="风扇动作示意图"></canvas>
+              <button id="motion" type="button">暂停动画</button>
+            </div>
+            <div class="telemetry" aria-live="polite">
+              <span>微信指令</span><strong id="command"></strong>
+              <span>Python 串口输出</span><code id="byte"></code>
+              <span>板端状态</span><code id="mode"></code>
+            </div>
+          </div>
+          <div class="speeds" aria-label="选择风扇指令">
+            <button data-speed="0">关机</button><button data-speed="1">低速</button><button data-speed="2" aria-pressed="true">中速</button><button data-speed="3">高速</button><button data-speed="4">自动温控</button>
+          </div>
+          <div class="fault"><label for="fault">模拟故障</label><select id="fault">
+            <option value="normal">正常连接</option><option value="mapping">忽略编号转换</option>
+            <option value="busy">板端正在设置</option><option value="quiet">无状态回传</option>
+          </select><button id="reset-fan" type="button">复位</button></div>
+          <p id="diagnosis" class="verdict" aria-live="polite"></p>
+          <div class="lab-foot"><a data-video data-title="OpenClaw × STM32" href="assets/stm32-demo.mp4">▶ 看真机录屏</a><a href="#fan">联调记录 ↓</a></div>
+        </section>
+        <section id="lab-eval" class="lab-panel" hidden>
+          <div class="panel-top"><h3>LLM-Trace</h3><span>首轮规则校验</span></div>
+          <div class="eval-picker" aria-label="选择查询难度">
+            <button data-level="0" aria-pressed="true">全部</button><button data-level="1">简单</button><button data-level="2">中等</button><button data-level="3">困难</button>
+          </div>
+          <div class="scores" aria-live="polite">
+            <div>仅字段约束<strong id="base-value"></strong><span id="base-count"></span></div>
+            <div>完整提示<strong id="full-value"></strong><span id="full-count"></span></div>
+            <div>多通过<strong id="delta"></strong></div>
+          </div>
+          <div class="matrix" id="matrix" aria-hidden="true"></div>
+          <div class="legend"><span>基线通过数</span><span>净增</span><span>仍未通过</span></div>
+          <p class="verdict" id="eval-note"></p>
+          <div class="lab-foot"><span>每点一条，按分组数量排列</span><a href="#trace">看归因对照 ↓</a></div>
+        </section>
+        <section id="lab-guide" class="lab-panel" hidden>
+          <div class="panel-top"><h3>南天门 · 布谷仙</h3><span>离线检索样例</span></div>
+          <form id="ask"><input aria-label="输入景区问题" id="question" value="想去南天门，路线怎么安排" required maxlength="140"><button type="submit">检索</button></form>
+          <div class="prompts"><button>南天门的线路推荐</button><button>南天门的特色美食</button><button>南天门线路今天下雨吗</button></div>
+          <label class="toggle"><input id="offline" type="checkbox"> 模拟云知识库断开</label>
+          <div class="answer" aria-live="polite"><strong id="source"></strong><p id="answer"></p></div>
+          <div class="lab-foot"><a data-video data-title="南天门·天宫秘境" data-start="32" href="assets/nantianmen-demo.mp4">▶ 问答录屏 00:32</a><a href="#nantianmen">检索设计 ↓</a></div>
+        </section>
+      </section>
+    </section>
+    <section id="projects" class="work" aria-labelledby="work-title">
+      <header class="section-head">
+        <div><p class="eyebrow">项目档案 &nbsp; / &nbsp; 2024 – 2026</p><h2 id="work-title">开发项目</h2></div>
+        <div class="filters" aria-label="筛选项目" hidden>
+          <button aria-pressed="true" data-filter="all">全部</button>
+          <button aria-pressed="false" data-filter="ai">AI / Agent</button>
+          <button aria-pressed="false" data-filter="web">Web / 小程序</button>
+          <button aria-pressed="false" data-filter="device">嵌入式 / 通信</button>
+        </div>
+      </header>
+      <p id="filter-status" class="sr-only" aria-live="polite"></p>
+      <div class="grid">
+        <article id="trace" class="card wide" data-categories="ai">
+          <div class="card-main">
+            <p class="eyebrow">01 / 研发与评测 · 2025.10–2026.09</p>
+            <h3>LLM-Trace</h3>
+            <p class="subtitle">面向终端安全合规审计的自然语言查询与路径归因</p>
+            <p>查询“财务部已锁定账号”时，模型需要同时限定部门与账号状态。我的查询原型把字段、合规规则与关联条件放进提示，生成 SPL 或 SQL，再检查是否遗漏约束。</p>
+            <p class="role"><strong>我的分工</strong> · ISPEC 2026 第一作者。独立构建 500 条查询评测集，参与路径归因对照实验与消融，负责论文主体与图表。</p>
+            <ul class="tags"><li>RAG</li><li>Text-to-SPL</li><li>vLLM</li><li>Benchmark</li></ul>
+            <div class="links">
+              <a href="https://doi.org/10.1007/978-981-92-7531-1_19">ISPEC 2026 英文论文 ↗</a><a href="#lab" data-open="lab-eval">试用评测对比 ↑</a>
+              <a href="https://dblp.dagstuhl.de/db/conf/ispec/ispec2026.html#WuG26">DBLP 收录 ↗</a>
+            </div>
+          </div>
+          <figure class="trace-figure">
+            <figcaption>20 个合成场景里，哪些路径选得更准？</figcaption>
+            <div id="campaigns" aria-label="论文表 A2 的逐场景对照"></div>
+            <p class="legend-small">点选场景查看 F1 · 橙色标出有变化的两组</p>
+            <p id="comparison" aria-live="polite"></p>
+          </figure>
+          <details class="case">
+            <summary>为什么报告 91%，另外 45 条发生了什么？</summary>
+            <ol>
+              <li><strong>约束查询生成。</strong>先按关键词检索一条合规规则，未命中时按字符二元组相似度选取。复杂关联另加 JOIN 模板。用 vLLM 本地部署 Qwen2.5-7B 验证原型推理链路。</li>
+              <li><strong>独立构建评测集。</strong>用同一批 500 条自然语言查询比较两套方案，首轮规则通过数从 394 条提高到 455 条。余下 45 条在参考答案触发 JOIN 修复后才通过，所以我只报告首轮的 91.0%。500 条样本含 391 种自然语言意图，规则通过率衡量的是约束满足情况。</li>
+              <li><strong>验证路径归因。</strong>参与 20 个合成场景的对照与消融。路径边 micro-F1 为 0.92，对照基线为 0.88。相同候选图与已知起点下，冻结语义评分改善了 2 个场景，其余 18 个持平。置换检验 p ≈ 0.054。查询评测和路径归因分别计分。</li>
+            </ol>
+            <p class="note">英文论文 · LLM-Trace: Single-Path Semantic Attribution on Application-Layer Provenance Graphs for Zero-Trust Tier-2/3 Compliance Auditing</p>
+            <p class="note">相关软件著作权《基于 AI 赋能终端安全合规检查》 · 署名第 1</p>
+          </details>
+        </article>
+        <article id="fan" class="card" data-categories="ai device">
+          <p class="eyebrow">02 / 真机工具调用 · 2026.05–06</p>
+          <h3>OpenClaw × STM32</h3>
+          <p class="subtitle">微信 Agent 控制风扇并读取设备反馈</p>
+          <p>我将微信指令收敛为 5 种允许执行的动作，用 Python 网关经 BLE 串口驱动 STM32F103，回读温湿度与转速。课程演示中，端到端响应从约 <strong>18 秒降到 8 秒以内</strong>。</p>
+          <div class="flow" aria-label="微信、OpenClaw Skill、Python 网关、STM32"><span>微信</span><b aria-hidden="true">→</b><span>Skill</span><b aria-hidden="true">→</b><span>Python</span><b aria-hidden="true">→</b><span>STM32</span></div>
+          <p class="role"><strong>我的分工</strong> · 独立完成 Skill、串口网关与真机联调。</p>
+          <ul class="tags"><li>OpenClaw</li><li>pySerial</li><li>BLE</li><li>STM32</li></ul>
+          <div class="links"><a data-video href="assets/stm32-demo.mp4">▶ 真机演示</a><a href="#lab" data-open="lab-fan">试试故障模拟 ↑</a><a href="https://github.com/awu22678-bit/openclaw-stm32-smart-fan">源码 ↗</a></div>
+          <details class="case">
+            <summary>串口写成功，为什么还要看风扇？</summary>
+            <p>网关写入 ASCII 码后等待 0.5 秒读取缓冲。固件仅在 sys_mode = 0 时处理控制帧，自动温控和关机还需交换编号。周期遥测缺少请求 ID，所以我会把收到回包与观察真机转速、OLED 变化分开验证。<br><a href="https://github.com/awu22678-bit/openclaw-stm32-smart-fan/blob/main/firmware/User/main.c#L245-L266">核对固件映射 ↗</a></p>
+          </details>
+        </article>
+        <article id="nantianmen" class="card" data-categories="ai web">
+          <p class="eyebrow">03 / 独立小程序开发 · 2026.06–08</p>
+          <h3>南天门·天宫秘境</h3>
+          <p class="subtitle">地方知识问答与文旅微信小程序</p>
+          <div class="mini-feature">
+            <img src="assets/nantianmen-cover.jpg" alt="南天门小程序的真实首页" loading="lazy" width="98" height="151">
+            <div><strong>5 个 Tab / 15 个页面</strong><p>我独立开发导览、民宿、文创商城和问答，用 Dify 接入企业资料做 RAG，再用多个模型交叉核对路线与服务。团队获<strong>挑战杯北京市一等奖</strong>。</p></div>
+          </div>
+          <ul class="tags"><li>微信小程序</li><li>Dify</li><li>RAG</li><li>JavaScript</li></ul>
+          <div class="links"><a data-video data-start="32" href="assets/nantianmen-demo.mp4">▶ 问答 00:32</a><a data-video data-start="17" href="assets/nantianmen-demo.mp4">▶ 导览 00:17</a><a data-video data-start="29" href="assets/nantianmen-demo.mp4">▶ 结算 00:29</a><a href="#lab" data-open="lab-guide">试问一句 ↑</a></div>
+          <details class="case">
+            <summary>知识库与多模型核对</summary>
+            <p>参赛时，我把不同模型给出的游玩顺序和服务逐项对照，遇到分歧就回查企业资料。展示版先匹配完整问句，再看关键词组合。输入“南天门线路今天下雨吗”时，天气意图会排除静态路线记录，避免拿游览攻略回答天气。首屏使用展示版的两条路线记录和四条本地 FAQ。</p>
+          </details>
+        </article>
+        <article id="boji" class="card" data-categories="ai web">
+          <p class="eyebrow">04 / 个人 Web 应用</p>
+          <h3>薄肌记录</h3>
+          <p class="subtitle">把每天的记录留在自己的浏览器里</p>
+          <p>用原生 JavaScript 按日期汇总饮食、训练和体重。Service Worker 缓存应用外壳，localStorage 保存记录。食物份量由模型辅助估算，用户核对后保存。切换设备时通过 JSON 备份迁移。</p>
+          <ul class="tags"><li>JavaScript</li><li>PWA</li><li>localStorage</li></ul>
+          <div class="links"><a href="https://github.com/awu22678-bit/boji-app">源码 ↗</a><a href="https://github.com/awu22678-bit/boji-app/blob/main/js/store.js">记录与存储 ↗</a><a href="https://github.com/awu22678-bit/boji-app/blob/main/sw.js">离线缓存 ↗</a></div>
+        </article>
+        <article id="yunqi" class="card" data-categories="ai web">
+          <p class="eyebrow">05 / 独立小程序开发 · 2025.06–08</p>
+          <h3>云栖智驿·一码联心</h3>
+          <p class="subtitle">面向董各庄村民宿的微信小程序</p>
+          <p>独立开发民宿小程序并接入 AI 大模型。团队获挑战杯北京市一等奖。次年在南天门项目中复用了民宿页面和业务逻辑。</p>
+          <ul class="tags"><li>微信小程序</li><li>大模型接入</li><li>代码复用</li></ul>
+          <div class="links"><a href="#nantianmen">看第二代小程序 ↑</a><a data-video data-title="南天门 · 复用的民宿页面" data-start="10" href="assets/nantianmen-demo.mp4">▶ 后续民宿页面 00:10</a></div>
+        </article>
+        <article id="imu" class="card" data-categories="device">
+          <p class="eyebrow">06 / 嵌入式与信号处理 · 2024.10–2025.08</p>
+          <h3>九轴 IMU 空中轨迹重构</h3>
+          <p class="subtitle">从传感器数据恢复并绘制空中书写轨迹</p>
+          <p>我是项目第一负责人，负责硬件联调、姿态解算、零偏补偿与上位机显示。一次 22.1 秒实验中，二维投影的 RMS 位置误差为 2.86 cm。长时间积分仍会放大微小零偏。</p>
+          <ul class="tags"><li>STM32</li><li>MPU9250</li><li>Python</li></ul>
+          <div class="experiment">
+            <strong>在这里写一笔，再拖动零偏</strong>
+            <canvas id="drift" width="900" height="430" aria-label="用鼠标或触屏书写，绿色为输入轨迹，橙色为叠加水平零偏后的轨迹。也可用下方示例按钮。"></canvas>
+            <div class="ink-key"><span>输入轨迹</span><span>叠加漂移</span><button id="example" class="reset">换个示例</button></div>
+            <label for="bias">零偏 <output id="bias-label"></output></label>
+            <input type="range" id="bias" min="0" max="10" step="0.1" value="2">
+            <p id="drift-result" aria-live="polite"></p>
+            <small>原理演示 · 将一笔等时采样到 10 秒，向右叠加 ½ × 零偏 × 时间²。横向每格 10 cm。</small>
+          </div>
+          <details class="case">
+            <summary>查看硬件迭代与论文成果</summary><p>早期论文介绍 STM32F767 与 MPU9150 方案。后续实物调试采用 STM32F103、MPU9250、蓝牙透传与 Python 上位机。</p>
+            <p>第一作者论文《基于九轴传感器技术的空中手写轨迹重构系统研究》，发表于《信息技术时代》2025 年第 6 期，第 81–82 页。</p>
+          </details>
+        </article>
+        <article id="coding" class="card" data-categories="device web">
+          <p class="eyebrow">07 / 通信系统课程实践</p>
+          <h3>信息论与编码交互平台</h3>
+          <p class="subtitle">将编码、传输和误码统计串成可交互实验</p>
+          <p>参与搭建 MATLAB 与 HTML 交互平台，负责网页开发、程序修改和课堂演示。用有无纠错的对照实验，观察不同信噪比下的恢复效果。下面可以对一组 Hamming(7,4) 码字注入单比特错误。</p>
+          <ul class="tags"><li>MATLAB</li><li>HTML</li><li>信道仿真</li></ul>
+          <div class="experiment">
+            <strong>点一个比特，看看接收端如何纠错</strong>
+            <p>原始数据 1011 · 偶校验编码</p>
+            <div id="bits" aria-label="选择单个出错位置"></div>
+            <p id="decoded" aria-live="polite"></p>
+            <button class="reset" id="restore">恢复码字</button>
+          </div>
+        </article>
+        <article id="fresnel" class="card slim wide" data-categories="device">
+          <div><p class="eyebrow">08 / 通信方向实践 · 2026.08</p><h3>第一菲涅尔区</h3></div>
+          <p>2026 年 8 月，在北京交通大学博士生指导下参与为期两周的无线传播课题。</p>
+        </article>
+      </div>
+    </section>
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div><p class="eyebrow">ABOUT</p><h2 id="about-title">关于我</h2></div>
+      <div><p>北京工商大学信息工程本科，专业排名 3/54，已推免南京邮电大学信息与通信工程硕士。关注 Agent 应用研发、端云协同与嵌入式系统。</p><p>从九轴传感器到微信智能体，我一直在处理同一个问题：系统给出了结果，怎样知道它可信？在硬件上，我看实际动作与回传能否对上。在模型评测里，我把首轮结果和修复后结果分开统计。</p></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>武安达 · 开发作品集</span><a href="https://github.com/awu22678-bit">GitHub ↗</a><a href="#top">返回顶部 ↑</a></footer>
+  <dialog id="demo-dialog" aria-labelledby="demo-title">
+    <header><h2 id="demo-title">项目演示</h2><button type="button" class="close-dialog" aria-label="关闭视频">关闭 ×</button></header>
+    <video controls playsinline preload="metadata"></video>
+    <p>无声演示节选　<a class="external-video" href="#">单独打开视频 ↗</a></p>
+  </dialog>
+</body>
+</html>
